@@ -54,7 +54,35 @@ func (r *Request) Execute(noCheckCert bool) (*Response, error) {
 		client = &http.Client{Transport: tr}
 	}
 
-	response, err := client.Get(r.String())
+	resp, err := fetch(client, r.URL)
+	if err != nil {
+		return nil, err
+	}
+
+	// Pages that start with a section heading (e.g. Wiktionary entries)
+	// can have an empty introduction even though the page exists.
+	q := r.Query()
+	if _, intro := q["exintro"]; intro && len(resp.Query.Pages) == 1 {
+		for _, p := range resp.Query.Pages {
+			if p.Pageid > 0 && p.Extract == "" {
+				fallback := *r.URL
+				q.Del("exintro")
+				q.Set("exchars", "1024")
+				fallback.RawQuery = q.Encode()
+				return fetch(client, &fallback)
+			}
+		}
+	}
+	return resp, nil
+}
+
+func fetch(client *http.Client, u *url.URL) (*Response, error) {
+	req, err := http.NewRequest(http.MethodGet, u.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("User-Agent", "wiki (https://github.com/walle/wiki)")
+	response, err := client.Do(req)
 	if err != nil {
 		return nil, err
 	}

@@ -111,7 +111,7 @@ if [[ $STATUS -eq 0 ]]; then
   fail 'Got success exit code'
   exit 1
 fi
-echo "$OUTPUT" | grep -q "Could not execute request Get http://localhost:8080"
+echo "$OUTPUT" | grep -Eq 'Could not execute request Get "?http://localhost:8080'
 if [ $? -ne 0 ];then
   fail 'Url flag did not work'
 fi
@@ -124,7 +124,7 @@ if [[ $STATUS -eq 0 ]]; then
   fail 'Got success exit code'
   exit 1
 fi
-echo "$OUTPUT" | grep -q "Could not execute request Get http://localhost:8080"
+echo "$OUTPUT" | grep -Eq 'Could not execute request Get "?http://localhost:8080'
 if [ $? -ne 0 ];then
   fail 'Url flag did not work'
 fi
